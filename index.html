@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA ZHUOLIN | Portfolio - 创新与交互作品集</title>
+    <style>
+        /* ================= 1. 设计系统与全局变量 ================= */
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            
+            /* 站酷高级感低饱和度活力色 */
+            --accent-blue: #2563eb;
+            --accent-blue-light: rgba(37, 99, 235, 0.08);
+            --accent-orange: #f97316;
+            --accent-orange-gradient: linear-gradient(135deg, #ffedd5, #ff7a00);
+            --gradient-art: linear-gradient(135deg, #4f46e5, #2563eb, #f43f5e);
+            
+            --blur-nav: blur(24px);
+            --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.03);
+            --shadow-md: 0 16px 36px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 24px 50px rgba(15, 23, 42, 0.12);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* 基础重置 */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        
+        /* 动态背景画布支持 */
+        body {
+            background-color: var(--bg-main);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+            line-height: 1.7;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        /* 页面自适应半透明美化蒙版 */
+        .body-overlay-mask {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(248, 250, 252, 0.88);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ================= 2. 精美、字号放大的导航栏 ================= */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: var(--blur-nav);
+            -webkit-backdrop-filter: var(--blur-nav);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+            box-shadow: 0 4px 30px rgba(15, 23, 42, 0.02);
+        }
+        .nav-logo {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            background: var(--gradient-art);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 16px;
+            list-style: none;
+            background: rgba(15, 23, 42, 0.03);
+            padding: 6px;
+            border-radius: 100px;
+            border: 1px solid rgba(15, 23, 42, 0.02);
+        }
+        .nav-item {
+            font-size: 16px; /* 文字适当放大 */
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 10px 24px;
+            border-radius: 100px;
+            transition: var(--transition-smooth);
+        }
+        .nav-item:hover {
+            color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .nav-item.active {
+            color: #ffffff;
+            background: var(--text-primary);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+        }
+
+        .menu-toggle { display: none; cursor: pointer; flex-direction: column; gap: 6px; }
+        .menu-toggle span { width: 24px; height: 2px; background: var(--text-primary); transition: var(--transition-smooth); }
+
+        /* ================= 3. 主体内容布局 ================= */
+        .main-container {
+            margin-top: 90px;
+            padding: 80px 6% 120px 6%;
+            max-width: 1440px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .page-section {
+            display: none;
+            animation: fadeIn 0.7s cubic-bezier(0.25, 1, 0.5, 1) both;
+        }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= 4. 首页与排版区 ================= */
+        .hero-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 0 100px 0;
+            gap: 60px;
+        }
+        .hero-text { flex: 1; }
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #eff6ff;
+            color: var(--accent-blue);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 28px;
+            letter-spacing: 1.5px;
+        }
+        .hero-title {
+            font-size: 64px; /* 视觉张力大字号 */
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin-bottom: 28px;
+        }
+        .hero-title span {
+            background: var(--gradient-art);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin-bottom: 16px;
+        }
+
+        /* 📸 个人头像槽 */
+        .avatar-box {
+            width: 180px;
+            height: 250px;
+            border-radius: var(--radius-lg);
+            background: #e2e8f0 linear-gradient(135deg, #f1f5f9, #cbd5e1);
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow-md);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 6px solid #fff;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .avatar-box:hover {
+            transform: scale(1.03) rotate(2deg);
+            box-shadow: var(--shadow-lg);
+        }
+        .avatar-upload-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            opacity: 0; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            color: #fff; font-size: 13px; font-weight: 700; gap: 8px;
+            transition: var(--transition-smooth);
+        }
+        .avatar-box:hover .avatar-upload-overlay { opacity: 1; }
+        .avatar-fallback { text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 700; padding: 20px; }
+
+        .section-header { margin-bottom: 50px; }
+        .section-header h2 { font-size: 36px; font-weight: 900; position: relative; display: inline-block; }
+        .section-header h2::after {
+            content: ''; position: absolute; bottom: -10px; left: 0; width: 50px; height: 5px; background: var(--text-primary); border-radius: 10px;
+        }
+        
+        .portfolio-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 36px; }
+        
+        /* 项目卡片 */
+        .portfolio-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .portfolio-card.col-8 { grid-column: span 8; }
+        .portfolio-card.col-4 { grid-column: span 4; }
+        .portfolio-card.col-6 { grid-column: span 6; }
+
+        /* 🖼️ 项目封面图展示盘 */
+        .card-image-plate {
+            width: 100%;
+            height: 320px;
+            position: relative;
+            background: #e2e8f0;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-bg-geo { position: absolute; width: 100%; height: 100%; opacity: 0.9; transition: var(--transition-smooth); background-size: cover; background-position: center;}
+        .p1-geo { background-image: radial-gradient(circle at 20% 30%, #3b82f6 0%, transparent 60%), radial-gradient(circle at 80% 70%, #f43f5e 0%, transparent 60%); }
+        .p2-geo { background: linear-gradient(45deg, #1e1b4b 0%, #312e81 100%); }
+        .p3-geo { background: conic-gradient(from 180deg at 50% 50%, #ff7a00, #ffedd5, #3b82f6); }
+        .p4-geo { background: linear-gradient(135deg, #0f172a 0%, #475569 100%); }
+
+        .card-tag {
+            position: absolute; top: 24px; left: 24px;
+            padding: 8px 16px; background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-radius: 100px; font-size: 13px; font-weight: 800; color: var(--text-primary);
+            box-shadow: var(--shadow-sm); z-index: 2;
+        }
+
+        /* 更换封面小徽章 */
+        .card-upload-badge {
+            position: absolute; top: 24px; right: 24px;
+            padding: 8px 14px; background: var(--text-primary);
+            color: #fff; border-radius: 100px; font-size: 12px; font-weight: 700;
+            display: flex; align-items: center; gap: 6px; z-index: 5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: var(--transition-smooth);
+            opacity: 0.8;
+        }
+        .card-upload-badge:hover { transform: scale(1.08); opacity: 1; background: var(--accent-blue); }
+
+        .card-content { padding: 36px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 24px; font-weight: 900; margin-bottom: 14px; transition: var(--transition-smooth); line-height: 1.4; }
+        .card-brief { font-size: 15px; color: var(--text-secondary); margin-bottom: 28px; text-align: justify;}
+        .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-muted); font-weight: 700; }
+        
+        .portfolio-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
+        .portfolio-card:hover .card-title { color: var(--accent-blue); }
+
+        /* ================= 5. 时间线 ================= */
+        .timeline { position: relative; max-width: 1000px; margin: 40px 0; padding-left: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: #e2e8f0; }
+        .timeline-item { position: relative; margin-bottom: 64px; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -46px; top: 6px; width: 14px; height: 14px;
+            border-radius: 50%; background: var(--bg-main); border: 4px solid var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+        .timeline-item:hover::before { background: var(--accent-blue); border-color: var(--accent-blue); transform: scale(1.3); }
+        .time-badge { font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .time-title { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+        .time-subtitle { font-size: 16px; font-weight: 700; color: var(--accent-blue); margin-bottom: 20px; }
+        .time-detail { font-size: 16px; color: var(--text-secondary); list-style-position: inside; }
+        .time-detail li { margin-bottom: 10px; }
+
+        /* ================= 6. 技能与游戏面板 ================= */
+        .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 40px; }
+        .skill-group { background: var(--bg-card); padding: 36px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid rgba(15,23,42,0.03); }
+        .skill-group h3 { font-size: 20px; font-weight: 900; margin-bottom: 26px; border-left: 5px solid var(--text-primary); padding-left: 14px; }
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 14px; }
+        .skill-tag-item {
+            padding: 10px 20px; background: var(--bg-main); border-radius: var(--radius-md); font-size: 14px; font-weight: 700; color: var(--text-secondary);
+            transition: var(--transition-smooth); border: 1px solid rgba(15,23,42,0.02);
+        }
+        .skill-tag-item:hover { background: var(--text-primary); color: #fff; transform: translateY(-3px); }
+
+        .game-panel {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #fff; padding: 48px; border-radius: var(--radius-lg); margin-top: 50px; box-shadow: var(--shadow-md);
+        }
+        .game-panel h3 { font-size: 24px; font-weight: 900; margin-bottom: 20px; background: var(--accent-orange-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        .game-panel p { font-size: 16px; color: #cbd5e1; line-height: 1.8; text-align: justify; }
+
+        /* ================= 7. 荣誉证书 ================= */
+        .honors-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; margin-top: 40px; }
+        .honor-card { background: var(--bg-card); padding: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 24px; box-shadow: var(--shadow-sm); border: 1px solid rgba(15,23,42,0.03); }
+        .honor-icon { width: 56px; height: 56px; background: #fff7ed; color: var(--accent-orange); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; flex-shrink: 0; }
+        .honor-info h4 { font-size: 18px; font-weight: 900; color: var(--text-primary); }
+        .honor-info p { font-size: 14px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+        /* ================= 8. 🎨 自定义画布背景浮动板（右下角） ================= */
+        .bg-control-panel {
+            position: fixed; bottom: 30px; right: 30px; z-index: 999;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-radius: 100px; padding: 12px 24px; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; gap: 12px; color: #fff; font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: var(--transition-smooth); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .bg-control-panel:hover { transform: scale(1.05) translateY(-3px); background: #2563eb; }
+        
+        /* ⚙️ 清除缓存复位按钮（左下角） */
+        .clear-cache-btn {
+            position: fixed; bottom: 30px; left: 30px; z-index: 999;
+            background: rgba(244, 63, 94, 0.1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-radius: 100px; padding: 10px 20px; box-shadow: var(--shadow-sm);
+            font-size: 12px; font-weight: 700; color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.2);
+            cursor: pointer; transition: var(--transition-smooth);
+        }
+        .clear-cache-btn:hover { background: #f43f5e; color: #fff; }
+
+        /* ================= 9. 作品详情展示弹窗 ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            z-index: 2000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-window {
+            background: var(--bg-card); width: 92%; max-width: 1000px; height: 85vh;
+            border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+            display: flex; flex-direction: column; transform: scale(0.95) translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .modal-overlay.active .modal-window { transform: scale(1) translateY(0); }
+
+        .modal-header-plate {
+            padding: 50px 48px; color: #fff; position: relative; min-height: 240px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            background-size: cover; background-position: center;
+        }
+        .modal-header-plate::before {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(to top, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.3) 100%); z-index: 1;
+        }
+        .modal-header-text { position: relative; z-index: 2; }
+        .modal-close-btn {
+            position: absolute; top: 36px; right: 36px; width: 44px; height: 44px;
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 22px; font-weight: 300; transition: var(--transition-smooth);
+            z-index: 10; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-close-btn:hover { background: rgba(255,255,255,0.4); transform: rotate(90deg); }
+
+        .modal-body-content { padding: 48px; overflow-y: auto; flex: 1; }
+        .modal-grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+        
+        .modal-section-block { margin-bottom: 36px; }
+        .modal-section-title { font-size: 18px; font-weight: 900; margin-bottom: 14px; color: var(--text-primary); border-left: 4px solid var(--accent-blue); padding-left: 10px;}
+        .modal-section-text { font-size: 15px; color: var(--text-secondary); line-height: 1.8; text-align: justify; }
+
+        .meta-sidebar-block { background: var(--bg-main); padding: 28px; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.02); }
+        .meta-sidebar-item { margin-bottom: 20px; }
+        .meta-sidebar-item:last-child { margin-bottom: 0; }
+        .meta-label { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .meta-value { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-top: 4px; line-height: 1.5; }
+
+        /* ================= 10. 响应式适配 ================= */
+        @media (max-width: 1024px) {
+            .portfolio-card.col-8, .portfolio-card.col-4 { grid-column: span 6; }
+            .skills-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 24px; height: 80px; }
+            .nav-menu { display: none; position: absolute; top: 80px; left: 0; width: 100%; background: #fff; flex-direction: column; gap: 4px; padding: 16px; border-radius: 0; box-shadow: var(--shadow-md); }
+            .nav-menu.mobile-open { display: flex; }
+            .nav-item { padding: 14px 24px; width: 100%; text-align: center; }
+            .menu-toggle { display: flex; }
+            
+            .hero-section { flex-direction: column-reverse; text-align: center; padding: 20px 0 50px 0; gap: 36px; }
+            .hero-title { font-size: 42px; }
+            .hero-subtitle { margin: 0 auto 24px auto; font-size: 16px; }
+            
+            .portfolio-grid { grid-template-columns: 1fr; gap: 28px; }
+            .portfolio-card.col-8, .portfolio-card.col-4, .portfolio-card.col-6 { grid-column: span 12; }
+            
+            .skills-grid { grid-template-columns: 1fr; }
+            .modal-grid-layout { grid-template-columns: 1fr; gap: 32px; }
+            .modal-window { height: 92vh; }
+            .modal-header-plate { padding: 32px; min-height: 180px; }
+            .modal-body-content { padding: 32px; }
+            .honors-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="body-overlay-mask"></div>
+
+    <input type="file" id="global-bg-input" accept="image/*" style="display: none;" onchange="handleBgUpload(this)">
+    <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
+    
+    <input type="file" id="input-file-proj1" accept="image/*" style="display: none;" onchange="handleCardCoverUpload(this, 'proj1')">
+    <input type="file" id="input-file-proj2" accept="image/*" style="display: none;" onchange="handleCardCoverUpload(this, 'proj2')">
+    <input type="file" id="input-file-proj3" accept="image/*" style="display: none;" onchange="handleCardCoverUpload(this, 'proj3')">
+    <input type="file" id="input-file-proj4" accept="image/*" style="display: none;" onchange="handleCardCoverUpload(this, 'proj4')">
+
+    <nav class="navbar">
+        <div class="nav-logo" onclick="switchTab('portfolio')">MZL.DESIGN</div>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item active" onclick="switchTab('portfolio')">作品呈现</li>
+            <li class="nav-item" onclick="switchTab('experience')">实战历程</li>
+            <li class="nav-item" onclick="switchTab('skills')">技能认知</li>
+            <li class="nav-item" onclick="switchTab('honors')">荣誉资质</li>
+        </ul>
+        <div class="menu-toggle" onclick="toggleMobileMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <main class="main-container">
+
+        <div id="portfolio" class="page-section active">
+            <section class="hero-section">
+                <div class="hero-text">
+                    <span class="hero-tag">AI PRODUCT MANAGER & DESIGNER</span>
+                    <h1 class="hero-title">你好，我是 <span>马卓琳</span></h1>
+                    <p class="hero-subtitle">华南理工大学信息与交互设计专业。专注于从业务视角洞察痛点，深度融合前沿大模型与自动化技术，打造兼具极致视觉美感与工程落地价值的创新型全链路产品。</p>
+                </div>
+                
+                <div class="avatar-box" id="avatarContainer" onclick="triggerAvatarSelect()">
+                    <div class="avatar-fallback" id="avatarFallback">📸<br>点击更换<br>个人照片</div>
+                    <div class="avatar-upload-overlay">
+                        <span>🔄 点击上传照片</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-header">
+                <h2>精选作品呈现</h2>
+            </div>
+
+            <div class="portfolio-grid">
+                
+                <div class="portfolio-card col-8" id="card-proj1" onclick="openModal('proj1')">
+                    <div class="card-image-plate" id="plate-proj1">
+                        <div class="card-bg-geo p1-geo" id="geo-proj1"></div>
+                        <span class="card-tag">内部提效工具 / 独立全栈开发</span>
+                        <div class="card-upload-badge" onclick="triggerCardFile(event, 'proj1')">🖼️ 更换封面</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h3 class="card-title">企业级设计资产提效全局工具（Pixso 插件）</h3>
+                            <p class="card-brief">打破设计资产与前端开发组件代码脱节的闭环壁垒。通过独立编写跨端脚本，实现全原型样式自动化分析并自动构建全局变量字典，极大缩减UI还原耗时。</p>
+                        </div>
+                        <div class="card-meta">
+                            <span>PROD / DEV</span>
+                            <span>2026.01 - 2026.04</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="portfolio-card col-4" id="card-proj2" onclick="openModal('proj2')">
+                    <div class="card-image-plate" id="plate-proj2">
+                        <div class="card-bg-geo p2-geo" id="geo-proj2"></div>
+                        <span class="card-tag">国家级大创 / 获软著认证</span>
+                        <div class="card-upload-badge" onclick="triggerCardFile(event, 'proj2')">🖼️ 更换封面</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h3 class="card-title">基于多模态大模型的视觉 UI 智能分析系统</h3>
+                            <p class="card-brief">自动化爬取洗练高质量图文设计集，部署 Qwen-VL 等多模态前沿大模型，打造可实现界面控件自动化体检及缺陷诊断报告产出的AI Agent。</p>
+                        </div>
+                        <div class="card-meta">
+                            <span>AI PRODUCT / AGENT</span>
+                            <span>2025.03 - 2026.03</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="portfolio-card col-4" id="card-proj3" onclick="openModal('proj3')">
+                    <div class="card-image-plate" id="plate-proj3">
+                        <div class="card-bg-geo p3-geo" id="geo-proj3"></div>
+                        <span class="card-tag">文旅数字化 / AIGC流融合</span>
+                        <div class="card-upload-badge" onclick="triggerCardFile(event, 'proj3')">🖼️ 更换封面</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h3 class="card-title">越秀文旅 AR 游戏化导览与 IP 衍生系统</h3>
+                            <p class="card-brief">主导线上空间VR导览动线与交互规划。创新引入 AIGC 角色生成流辅助IP资产高效变体产生，赋能实体文旅产业在资产量产期降本提效。</p>
+                        </div>
+                        <div class="card-meta">
+                            <span>INTERACTION / GAME</span>
+                            <span>2025.06 - 2026.03</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="portfolio-card col-8" id="card-proj4" onclick="openModal('proj4')">
+                    <div class="card-image-plate" id="plate-proj4">
+                        <div class="card-bg-geo p4-geo" id="geo-proj4"></div>
+                        <span class="card-tag">智能硬件 / 研发助培实习</span>
+                        <div class="card-upload-badge" onclick="triggerCardFile(event, 'proj4')">🖼️ 更换封面</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h3 class="card-title">微型智能显微镜软硬件交互与三维结构研制</h3>
+                            <p class="card-brief">下沉一线拆解用户软硬件综合链路诉求。深度依托 3ds Max 与 Fusion 360 开展高精度结构建模，运用3D打印原型技术排除软硬件物理干涉阻碍。</p>
+                        </div>
+                        <div class="card-meta">
+                            <span>HARDWARE / 3D INTERACTION</span>
+                            <span>2024.07 - 2024.08</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="experience" class="page-section">
+            <div class="section-header">
+                <h2>履历与实战路线</h2>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="time-badge">教育背景</div>
+                    <h3 class="time-title">华南理工大学 (985 / 211)</h3>
+                    <div class="time-subtitle">信息与交互设计 · 本科 (2023.09 - 至今)</div>
+                    <ul class="time-detail">
+                        <li><b>绩点表现：</b>平均绩点 3.78，加权平均分 87.74（获2025国家励志奖学金）。</li>
+                        <li><b>核心理论模型建构：</b>人机交互、设计心理学、智能硬件基础、Python应用技术、用户体验设计。</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="time-badge">企业实习经历</div>
+                    <h3 class="time-title">深圳市爱科学科技教育有限公司</h3>
+                    <div class="time-subtitle">智能硬件产品研发助理 (2024.07 - 2024.08)</div>
+                    <ul class="time-detail">
+                        <li><b>需求解构：</b>负责微型智能教育硬件的用户反馈漏斗提炼，输出清晰的软硬件闭环优化设计书。</li>
+                        <li><b>协同试产：</b>全程协同结构开发与前端工程，运用三维数字模型高频修正物理打样干涉。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="skills" class="page-section">
+            <div class="section-header">
+                <h2>多元化技能矩阵</h2>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-group">
+                    <h3>产品与交互定义</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag-item">Figma</span>
+                        <span class="skill-tag-item">Axure</span>
+                        <span class="skill-tag-item">PRD 文档定义</span>
+                        <span class="skill-tag-item">需求解构体系</span>
+                        <span class="skill-tag-item">跨部门敏捷协同</span>
+                    </div>
+                </div>
+                <div class="skill-group">
+                    <h3>AI工程与独立全栈</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag-item">Python 数据脚本</span>
+                        <span class="skill-tag-item">多模态大模型 API 集成</span>
+                        <span class="skill-tag-item">Cursor / Trae 辅助编程</span>
+                        <span class="skill-tag-item">Selenium 自动化</span>
+                        <span class="skill-tag-item">C# / Unity 基建</span>
+                    </div>
+                </div>
+                <div class="skill-group">
+                    <h3>视觉表现与3D资产</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag-item">Cinema 4D (Octane/RealFlow)</span>
+                        <span class="skill-tag-item">Blender</span>
+                        <span class="skill-tag-item">Fusion 360 / 3ds Max</span>
+                        <span class="skill-tag-item">Photoshop / AE</span>
+                        <span class="skill-tag-item">UI/UX 语义化色感</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-panel">
+                <h3>深度游戏拆解与硬核玩家认知观</h3>
+                <p>具备超 2000 小时的硬核多品类玩家深度视角（含《逆水寒》700h、《洛克王国》500h、《恋与深空》等）。极度擅长将游戏娱乐体验转化为规范的“交互逻辑与系统架构”底层分析，能敏锐跨品类输出用户体验测评报告。对非理性的玩家情绪链条、系统资源循环、以及内容生态（UGC/PGC）具有直击本质的洞察。</p>
+            </div>
+        </div>
+
+        <div id="honors" class="page-section">
+            <div class="section-header">
+                <h2>所获行业与学术荣誉</h2>
+            </div>
+            <div class="honors-container">
+                <div class="honor-card">
+                    <div class="honor-icon">奖</div>
+                    <div class="honor-info">
+                        <h4>国家励志奖学金</h4>
+                        <p>中华人民共和国教育部 · 学术与综合考评核心顶尖荣誉</p>
+                    </div>
+                </div>
+                <div class="honor-card">
+                    <div class="honor-icon">国</div>
+                    <div class="honor-info">
+                        <h4>全国数字媒体技术大赛 · 国家级三等奖</h4>
+                        <p>国家级高等级专业技术与创意融合竞技赛事认证</p>
+                    </div>
+                </div>
+                <div class="honor-card">
+                    <div class="honor-icon">专</div>
+                    <div class="honor-info">
+                        <h4>国家级软件著作权登记批准证明</h4>
+                        <p>针对基于大模型视觉系统自主研发核心代码资产的权属认证</p>
+                    </div>
+                </div>
+                <div class="honor-card">
+                    <div class="honor-icon">英</div>
+                    <div class="honor-info">
+                        <h4>大学英语六级 (CET-6)</h4>
+                        <p>具备流利的国际行业前沿文献技术追踪及跨国协同沟通底蕴</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="bg-control-panel" onclick="document.getElementById('global-bg-input').click()">
+        <span>🎨 自定义网页背景图</span>
+    </div>
+    
+    <div class="clear-cache-btn" onclick="clearSavedCache()">
+        <span>⚙️ 清除上传缓存恢复初始</span>
+    </div>
+
+    <div class="modal-overlay" id="projectModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal-window">
+            <div class="modal-header-plate" id="modalHeaderBg">
+                <div class="modal-close-btn" onclick="closeModal()">✕</div>
+                <div class="modal-header-text">
+                    <h2 id="modalTitle" style="font-size: 30px; font-weight: 900; line-height: 1.3;">作品名称</h2>
+                </div>
+            </div>
+            <div class="modal-body-content">
+                <div class="modal-grid-layout">
+                    <div class="modal-left-details">
+                        <div class="modal-section-block">
+                            <div class="modal-section-title">背景与核心痛点</div>
+                            <p class="modal-section-text" id="modalContext">项目背景描述...</p>
+                        </div>
+                        <div class="modal-section-block">
+                            <div class="modal-section-title">产品功能与技术落地流</div>
+                            <p class="modal-section-text" id="modalSolution">核心研发流配置...</p>
+                        </div>
+                        <div class="modal-section-block">
+                            <div class="modal-section-title">可量化商业/团队结果</div>
+                            <p class="modal-section-text" id="modalResults">数据成果...</p>
+                        </div>
+                    </div>
+                    <div class="modal-right-sidebar">
+                        <div class="meta-sidebar-block">
+                            <div class="meta-sidebar-item">
+                                <div class="meta-label">项目职责</div>
+                                <div class="meta-value" id="modalRole">核心产品经理</div>
+                            </div>
+                            <div class="meta-sidebar-item">
+                                <div class="meta-label">应用核心栈</div>
+                                <div class="meta-value" id="modalStack">Figma, Python</div>
+                            </div>
+                            <div class="meta-sidebar-item">
+                                <div class="meta-label">运行周期</div>
+                                <div class="meta-value" id="modalPeriod">2026.01</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 临时存储当前活跃的项目图片动态映射链接
+        const uploadedCovers = { proj1: null, proj2: null, proj3: null, proj4: null };
+
+        // 【核心新加机制】：当网页加载完毕时，自动调取 LocalStorage 中的缓存数据重绘网页
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                // 1. 读取并应用全局自定义网页背景
+                const savedBg = localStorage.getItem('mzl_portfolio_global_bg');
+                if (savedBg) {
+                    document.body.style.backgroundImage = `url('${savedBg}')`;
+                }
+
+                // 2. 读取并应用个人照片头像
+                const savedAvatar = localStorage.getItem('mzl_portfolio_avatar');
+                if (savedAvatar) {
+                    document.getElementById('avatarContainer').style.backgroundImage = `url('${savedAvatar}')`;
+                    document.getElementById('avatarFallback').style.display = 'none';
+                }
+
+                // 3. 循环读取应用各个项目的自定义封面图
+                ['proj1', 'proj2', 'proj3', 'proj4'].forEach(projId => {
+                    const savedCover = localStorage.getItem(`mzl_portfolio_cover_${projId}`);
+                    if (savedCover) {
+                        const geoEl = document.getElementById(`geo-${projId}`);
+                        if (geoEl) geoEl.style.opacity = '0';
+                        document.getElementById(`plate-${projId}`).style.backgroundImage = `url('${savedCover}')`;
+                        uploadedCovers[projId] = savedCover; // 同步写入内存映射表供弹窗联动
+                    }
+                });
+            } catch (e) {
+                console.error("加载本地缓存文件失败，可能超出了浏览器LocalStorage存储额度:", e);
+            }
+        });
+
+        // 导航切换
+        function switchTab(targetId) {
+            document.querySelectorAll('.page-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.getAttribute('onclick').includes(targetId)) item.classList.add('active');
+            });
+            
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            document.getElementById('navMenu').classList.remove('mobile-open');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('navMenu').classList.toggle('mobile-open');
+        }
+
+        // 🎨 全局背景更换上传并追加永久化缓存
+        function handleBgUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    document.body.style.backgroundImage = `url('${imgData}')`;
+                    try {
+                        localStorage.setItem('mzl_portfolio_global_bg', imgData);
+                    } catch(err) {
+                        alert("图片文件过大，本地临时离线缓存保存失败，请尝试先将图片进行裁剪或压缩！");
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 📸 头像点击上传并追加永久化缓存
+        function triggerAvatarSelect() {
+            document.getElementById('avatar-file-input').click();
+        }
+        function handleAvatarUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    document.getElementById('avatarContainer').style.backgroundImage = `url('${imgData}')`;
+                    document.getElementById('avatarFallback').style.display = 'none';
+                    try {
+                        localStorage.setItem('mzl_portfolio_avatar', imgData);
+                    } catch(err) {
+                        alert("头像照片文件过大，保存失败，请压缩后再试。");
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 🖼️ 项目封面自主更换并追加永久化缓存
+        function triggerCardFile(event, projId) {
+            event.stopPropagation(); // 阻止冒泡
+            document.getElementById(`input-file-${projId}`).click();
+        }
+        
+        function handleCardCoverUpload(input, projId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    const geoEl = document.getElementById(`geo-${projId}`);
+                    if (geoEl) geoEl.style.opacity = '0';
+                    document.getElementById(`plate-${projId}`).style.backgroundImage = `url('${imgData}')`;
+                    uploadedCovers[projId] = imgData;
+                    try {
+                        localStorage.setItem(`mzl_portfolio_cover_${projId}`, imgData);
+                    } catch(err) {
+                        alert("该项目图片文件过大，无法保存进浏览器缓存。建议先进行尺寸压缩。");
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // ⚙️ 一键还原复位功能
+        function clearSavedCache() {
+            if (confirm("确定要清除所有自己上传的本地照片和背景，恢复为初始排版状态吗？")) {
+                localStorage.removeItem('mzl_portfolio_global_bg');
+                localStorage.removeItem('mzl_portfolio_avatar');
+                ['proj1', 'proj2', 'proj3', 'proj4'].forEach(id => localStorage.removeItem(`mzl_portfolio_cover_${id}`));
+                window.location.reload(); // 重新加载网页
+            }
+        }
+
+        // 精选作品数据
+        const projectData = {
+            proj1: {
+                title: "企业级设计资产提效全局工具 (Pixso 插件开发)",
+                defaultBg: "linear-gradient(135deg, #1d4ed8, #3b82f6)",
+                context: "在复杂敏捷业务线的高频迭代中，UI设计组件与前端样式Token由于没有强绑定，导致高额的视觉UI评审走走沟通成本。设计师高频调色、修改边距，前端重复肉眼对齐，是研发链路典型的价值断层痛点。",
+                solution: "主导并独立完成工具的PRD与全栈代码编写。利用前端跨端脚本技术打通开发业务流。通过封装定制化轻量级JS流，实现对设计图源组件、色阶算法（针对OKLCH高精度色控空间）的自动化提取，一键秒级生成严格对应全局组件规范的语义化Token字典及前端JSON配置，实现了代码级单向高保真传导。",
+                results: "彻底杜绝了前端人工肉眼对齐和命名样式不规范的痛点，将UI走查、样式还原研发对齐阶段的整体协同时间缩减了极高比重，证实了设计人员站在业务全局，直接调用技术武器降本提效的卓越自驱落地能耐。",
+                role: "产品负责人 / 独力开发全栈",
+                stack: "Pixso Plugin Web API, JS/HTML/CSS",
+                period: "2026.01 - 2026.04"
+            },
+            proj2: {
+                title: "基于大模型的视觉 UI 智能分析系统 (国家级创新大创)",
+                defaultBg: "linear-gradient(135deg, #0f172a, #1e1b4b)",
+                context: "随着量产应用形态日趋多元，界面美观度与多终端布局无缝匹配度对评估人手造成极限挤压。市面缺乏智能且具视觉审美的自动诊断方案。本项目立足攻克UI缺陷人工体检低效且主观的工业困局。",
+                solution: "构建全链路数据驱动引擎。自主搭建基于 WebUI 的自动化素材库搜集系统，运用 Selenium 开展分布式海量高阶UI/UX素材高可靠抓取清洗，产出数万级高质量高保真图文对齐视觉分析专用库。以此基础，高频调取前沿多模态大模型（Qwen-VL 等 API 进行并行自动化大批量测试），通过增加任务断点续传保护和图流压缩逻辑抵御复杂网络抖动，成功搭建智能化审美的 AI 诊断 Agent。",
+                results: "完美跑通UI控件及缺陷的高效自动审阅，输出极具专业度和参考价值的视觉诊断体检数据，辅助大批量产页面规范测试。项目由于技术突破度高，成功荣获国家级大创优秀认证，并正式获批国家级软件著作权证书。",
+                role: "AI 应用核心架构师 / 数据流负责人",
+                stack: "Python, Qwen-VL (DashScope), Selenium",
+                period: "2025.03 - 2026.03"
+            },
+            proj3: {
+                title: "越秀文旅 AR 游戏化导览与 IP 衍生系统设计",
+                defaultBg: "linear-gradient(135deg, #ff7a00, #ea580c)",
+                context: "传统景区及博物馆空间游览面临触点生硬、吸引力低以及内容产出极慢、定制周边转化效率低的窘境。文旅数字化急需将空间交互、硬件穿戴、以及快速的数字衍生能力融为一体。",
+                solution: "担任整体大项目负责人。统筹规划线上空间VR多触点交互导览链路与线下特定卡位硬件视觉动线配合方案。同时，在前沿角色资产流水线中，开创性融入 AIGC 图像衍生模型机制（引入局部特征微调与条件提示生成），使得景区独家定制级 IP 形象变体、特色贴纸周边及社交媒体海报物料的量产从周级别骤降至分钟级。",
+                results: "在保证文旅底蕴的高水准审美同时，大幅压缩前期视觉概念创作成本，顺利协助全链路方案圆满在现实业务实景落地，树立了数字创意与前沿AI降本能力紧密融合的优秀标杆。",
+                role: "项目大总管 / 空间交互主导者",
+                stack: "AIGC 视觉流工具, 交互路径拓扑图, VR/AR 资产",
+                period: "2025.06 - 2026.03"
+            },
+            proj4: {
+                title: "微型智能显微镜交互系统与 3D 硬件结构研制",
+                defaultBg: "linear-gradient(135deg, #334155, #475569)",
+                context: "少儿智能科普教育硬件普遍面临人机比例不适、实体旋钮多硬件交互阻尼过大以及软硬件数传链路阻塞问题。微型硬件开发对结构公差和内部物理器件不发生物理阻断有极为严密的工业规范要求。",
+                solution: "以研发助理身份下沉用户真实学习场景。对低龄受众肢体习惯进行定量人机工程学测定。依托 3ds Max 与 Fusion 360 开展亚毫米级精度的实体机械外壳及内部元器件定位底框的三维数字建模。高频采用 3D 打印技术输出实体装配外壳，在现实物理组装中高频微调，彻底推平了软硬件交互、齿轮干涉、数传接口死角等关键链路物理层阻碍。",
+                results: "产品顺利按期推进至打样测产期，彻底消除各类工业潜在模具改版浪费，在快节奏的研产体系中保障高可靠的闭环质量交付。",
+                role: "硬件研发助理 / 结构交互工程担当",
+                stack: "Fusion 360, 3ds Max, 3D 打印原型测绘",
+                period: "2024.07 - 2024.08"
+            }
+        };
+
+        // 弹窗控制
+        function openModal(projKey) {
+            const data = projectData[projKey];
+            if (!data) return;
+
+            const modalHeader = document.getElementById('modalHeaderBg');
+            if (uploadedCovers[projKey]) {
+                modalHeader.style.backgroundImage = `url('${uploadedCovers[projKey]}')`;
+            } else {
+                modalHeader.style.backgroundImage = 'none';
+                modalHeader.style.background = data.defaultBg;
+            }
+
+            document.getElementById('modalTitle').innerText = data.title;
+            document.getElementById('modalContext').innerText = data.context;
+            document.getElementById('modalSolution').innerText = data.solution;
+            document.getElementById('modalResults').innerText = data.results;
+            document.getElementById('modalRole').innerText = data.role;
+            document.getElementById('modalStack').innerText = data.stack;
+            document.getElementById('modalPeriod').innerText = data.period;
+
+            document.getElementById('projectModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('projectModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target === document.getElementById('projectModal')) closeModal();
+        }
+    </script>
+</body>
+</html>
